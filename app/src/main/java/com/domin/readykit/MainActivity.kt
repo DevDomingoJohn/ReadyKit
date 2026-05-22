@@ -1,6 +1,7 @@
 package com.domin.readykit
 
 import android.app.Activity
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
@@ -15,10 +16,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Backpack
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -43,6 +51,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.domin.readykit.AboutScreen
 import com.domin.readykit.contacts.ContactsScreen
 import com.domin.readykit.home.DashboardScreen
 import com.domin.readykit.kits.KitDetailsScreen
@@ -55,8 +64,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val prefs = getSharedPreferences("ready_kit_prefs", Context.MODE_PRIVATE)
         setContent {
-            ReadyKitTheme {
+            var isDarkMode by remember { 
+                mutableStateOf(prefs.getBoolean("is_dark_mode", true)) 
+            }
+            ReadyKitTheme(darkTheme = isDarkMode) {
                 val navController = rememberNavController()
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry?.destination
@@ -70,6 +83,7 @@ class MainActivity : ComponentActivity() {
                         currentDestination?.hasRoute(Contacts::class) == true
 
                 val title = when {
+                    currentDestination?.hasRoute(About::class) == true -> "About"
                     kitDetails != null -> kitDetails.name
                     currentDestination?.hasRoute(Kits::class) == true -> "My Kits"
                     currentDestination?.hasRoute(Contacts::class) == true -> "Emergency Contacts"
@@ -80,6 +94,7 @@ class MainActivity : ComponentActivity() {
                 var showAddKitDialog by remember { mutableStateOf(false) }
                 var showAddItemDialog by remember { mutableStateOf(false) }
                 var showAddContactDialog by remember { mutableStateOf(false) }
+                var showMenu by remember { mutableStateOf(false) }
 
                 val context = LocalContext.current
                 var lastBackPressTime by remember { mutableLongStateOf(0L) }
@@ -104,7 +119,14 @@ class MainActivity : ComponentActivity() {
                                 Text(title)
                             },
                             navigationIcon = {
-                                if (!isTopLevelDestination && navController.previousBackStackEntry != null) {
+                                if (currentDestination?.hasRoute(Dashboard::class) == true) {
+                                    IconButton(onClick = { navController.navigate(About) }) {
+                                        Icon(
+                                            imageVector = Icons.Default.Info, // Placeholder for app icon
+                                            contentDescription = "About"
+                                        )
+                                    }
+                                } else if (!isTopLevelDestination && navController.previousBackStackEntry != null) {
                                     IconButton(onClick = { navController.navigateUp() }) {
                                         Icon(
                                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -115,15 +137,47 @@ class MainActivity : ComponentActivity() {
                             },
                             actions = {
                                 IconButton(
-                                    onClick = {}
+                                    onClick = { showMenu = !showMenu }
                                 ) {
-                                    Icon(Icons.Default.MoreVert,"Options")
+                                    Icon(Icons.Default.MoreVert, "Options")
+                                }
+                                DropdownMenu(
+                                    expanded = showMenu,
+                                    onDismissRequest = { showMenu = false }
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text(if (isDarkMode) "Light Mode" else "Dark Mode") },
+                                        onClick = {
+                                            isDarkMode = !isDarkMode
+                                            prefs.edit().putBoolean("is_dark_mode", isDarkMode).apply()
+                                            showMenu = false
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = if (isDarkMode) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                                                contentDescription = null
+                                            )
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("About") },
+                                        onClick = {
+                                            navController.navigate(About)
+                                            showMenu = false
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Default.Info,
+                                                contentDescription = null
+                                            )
+                                        }
+                                    )
                                 }
                             }
                         )
                     },
                     bottomBar = {
-                        if (kitDetails == null) {
+                        if (isTopLevelDestination) {
                             NavigationBar {
                                 val items = listOf(
                                     BottomNavItem.DashboardItem,
@@ -276,6 +330,9 @@ class MainActivity : ComponentActivity() {
                                 onDismissDialog = { showAddContactDialog = false }
                             )
                         }
+                        composable<About> {
+                            AboutScreen()
+                        }
                     }
                 }
             }
@@ -314,9 +371,12 @@ object Kits
 data class KitDetails(val id: Int, val name: String)
 @Serializable
 object Contacts
+@Serializable
+object About
 
 private fun getRouteIndex(destination: androidx.navigation.NavDestination?): Int {
     return when {
+        destination?.hasRoute(About::class) == true -> -1
         destination?.hasRoute(Dashboard::class) == true -> 0
         destination?.hasRoute(Kits::class) == true -> 1
         destination?.hasRoute(KitDetails::class) == true -> 2
