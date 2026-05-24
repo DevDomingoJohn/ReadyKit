@@ -1,5 +1,6 @@
 package com.domin.readykit
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
@@ -25,7 +27,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -40,11 +45,10 @@ fun AboutScreen() {
     ) {
         Spacer(modifier = Modifier.height(32.dp))
         
-        Icon(
-            imageVector = Icons.Default.Info,
+        Image(
+            painter = painterResource(R.drawable.logo),
             contentDescription = null,
-            modifier = Modifier.size(80.dp),
-            tint = MaterialTheme.colorScheme.primary
+            modifier = Modifier.size(80.dp).clip(CircleShape)
         )
         
         Spacer(modifier = Modifier.height(16.dp))
@@ -89,14 +93,14 @@ fun AboutScreen() {
             onClick = { /* Handle developer link */ }
         )
         
-        Spacer(modifier = Modifier.weight(1f))
-        
-        Text(
-            text = "© 2026 Domin. All rights reserved.",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(vertical = 16.dp)
-        )
+//        Spacer(modifier = Modifier.weight(1f))
+//
+//        Text(
+//            text = "© 2026 Domin. All rights reserved.",
+//            style = MaterialTheme.typography.labelMedium,
+//            color = MaterialTheme.colorScheme.onSurfaceVariant,
+//            modifier = Modifier.padding(vertical = 16.dp)
+//        )
     }
 }
 

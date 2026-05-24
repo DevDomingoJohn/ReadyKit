@@ -11,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -44,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -121,8 +123,8 @@ class MainActivity : ComponentActivity() {
                             navigationIcon = {
                                 if (currentDestination?.hasRoute(Dashboard::class) == true) {
                                     IconButton(onClick = { navController.navigate(About) }) {
-                                        Icon(
-                                            imageVector = Icons.Default.Info, // Placeholder for app icon
+                                        Image(
+                                            painter = painterResource(R.drawable.logo), // Placeholder for app icon
                                             contentDescription = "About"
                                         )
                                     }
